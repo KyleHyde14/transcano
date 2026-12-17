@@ -1,0 +1,101 @@
+name: Build Windows executable
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Build Transcano.exe
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Install Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        shell: bash
+        run: uv sync --frozen --python 3.11 --group dev
+
+      - name: Run tests
+        shell: bash
+        run: uv run --frozen pytest
+
+      - name: Build executable
+        shell: bash
+        run: uv run --frozen pyinstaller --noconfirm --clean Transcano.spec
+
+      - name: Self-test packaged executable
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath "dist\Transcano.exe" -ArgumentList "--self-test" -Wait -PassThru
+          if ($process.ExitCode -ne 0) {
+            throw "La autocomprobación del ejecutable falló con código $($process.ExitCode)"
+          }
+
+      - name: GUI construction smoke test
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath "dist\Transcano.exe" -ArgumentList "--self-test-gui" -Wait -PassThru
+          if ($process.ExitCode -ne 0) {
+            throw "La interfaz gráfica no pudo iniciarse (código $($process.ExitCode))"
+          }
+
+      - name: Prepare release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "release\package" | Out-Null
+          Copy-Item "dist\Transcano.exe" "release\package\Transcano.exe"
+          Copy-Item "packaging\LEEME-Windows.txt" "release\package\LEEME.txt"
+          Copy-Item "THIRD_PARTY_NOTICES.md" "release\package\THIRD_PARTY_NOTICES.md"
+          Compress-Archive -Path "release\package\*" -DestinationPath "release\Transcano-windows-x64.zip" -Force
+
+      - name: Generate checksum
+        shell: bash
+        run: |
+          (cd dist && sha256sum Transcano.exe) > release/SHA256SUMS.txt
+          cat release/SHA256SUMS.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Transcano-windows-x64
+          path: |
+            dist/Transcano.exe
+            release/Transcano-windows-x64.zip
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          FILES=(release/Transcano-windows-x64.zip release/SHA256SUMS.txt dist/Transcano.exe)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "Transcano $TAG" --generate-notes
+          fi

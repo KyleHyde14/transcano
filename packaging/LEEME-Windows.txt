@@ -1,0 +1,49 @@
+Transcano — Subtítulos integrados para tus vídeos
+==================================================
+
+Transcano transcribe en español el audio de un vídeo y quema los subtítulos
+directamente en la imagen. Todo el procesamiento se hace en tu ordenador.
+
+CÓMO USARLO
+-----------
+
+1. Descomprime el ZIP en una carpeta cualquiera y ejecuta "Transcano.exe".
+   No hace falta instalar Python, FFmpeg ni permisos de administrador.
+
+2. Pulsa "Examinar…" y elige un vídeo:
+   .mp4, .mkv, .mov, .avi, .webm o .m4v.
+
+3. Ajusta el adelanto de los subtítulos si lo necesitas:
+   - 0,15 segundos es el valor recomendado por defecto (rango: -10 a 10).
+   - Un número positivo adelanta los subtítulos; uno negativo los retrasa.
+   - Usa 0 para no aplicar ningún ajuste.
+
+4. Pulsa "Generar vídeo subtitulado" y espera a que termine.
+   El resultado se guarda en la misma carpeta que el vídeo original como
+   "<nombre>_subtitulado.mp4". Nunca se sobrescribe un archivo existente:
+   si ya existe, se añade _2, _3, etc.
+
+PRIMERA EJECUCIÓN
+-----------------
+
+La primera vez que se procesa un vídeo es necesario descargar el modelo de
+transcripción "medium" (aproximadamente 1,5 GB). Hay que tener conexión a
+Internet y algo de paciencia; el progreso aparece en la ventana.
+
+El modelo se guarda en:
+  %LOCALAPPDATA%\Transcano\models
+
+Las siguientes ejecuciones reutilizan esa descarga y pueden funcionar sin
+conexión. Los vídeos no se suben a Internet.
+
+NOTAS DE WINDOWS
+----------------
+
+- El programa no está firmado comercialmente. Si SmartScreen muestra un aviso,
+  pulsa "Más información" y después "Ejecutar de todas formas". El código
+  fuente del proyecto está disponible para revisarlo.
+- El archivo puede tardar unos segundos en abrirse porque contiene Python,
+  FFmpeg y las bibliotecas de transcripción en un único ejecutable.
+- Si aparece un error, la ventana indicará la causa y guardará los detalles
+  técnicos en %LOCALAPPDATA%\Transcano\ultimo-error.log.
+- Para más información sobre licencias, consulta THIRD_PARTY_NOTICES.md.

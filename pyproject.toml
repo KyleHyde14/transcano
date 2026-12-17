@@ -1,0 +1,24 @@
+[project]
+name = "transcano"
+version = "0.2.0"
+description = "Quema subtítulos en vídeos localmente con faster-whisper y MoviePy."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "faster-whisper>=1.2.1",
+    "imageio-ffmpeg>=0.6.0",
+    "moviepy>=2.2.1",
+    "pillow>=11.3.0",
+    "proglog>=0.1.12",
+]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.16.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

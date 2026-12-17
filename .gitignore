@@ -1,0 +1,30 @@
+# Entornos y cachés de Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Compilaciones
+build/
+dist/
+release/
+*.spec.bak
+*.log
+
+# Vídeos de prueba grandes; no forman parte del repositorio
+videos/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secretos y configuración local
+.env
+.env.*
